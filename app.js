@@ -1,8 +1,8 @@
 import { openStore, shared } from './store.js';
-import { bottleState, finishBottle, duration, dueMedicines, SHELF_LIFE } from './logic.js';
+import { bottleState, drunk, remaining, duration, dueMedicines, SHELF_LIFE } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
-const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk' };
+const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk', drink: 'Fed from bottle' };
 const newId = () => crypto.randomUUID();
 const clock = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
@@ -51,13 +51,24 @@ function renderBottles(now) {
   for (const bottle of open) {
     let card = cards.get(bottle.id);
     if (!card) {
+      const current = () => items.find((i) => i.id === bottle.id);
       const title = el('span');
       const timer = el('span');
+      const size = el('input', { type: 'number', inputMode: 'numeric', min: 0, max: 500, placeholder: 'ml in bottle' });
+      size.onchange = () => save({ ...current(), size: Number(size.value) || 0 });
+      const left = el('span', { className: 'left' });
       const ml = el('input', { type: 'number', inputMode: 'numeric', min: 0, max: 500, placeholder: 'ml drunk' });
-      ml.onchange = () => save({ ...items.find((i) => i.id === bottle.id), ml: Number(ml.value) || 0 });
+      const fed = el('button', { textContent: 'Fed', onclick: () => {
+        const amount = Number(ml.value);
+        if (!(amount > 0)) return ml.focus();
+        ml.value = '';
+        const drink = addDrink(current(), amount);
+        toast(`Fed ${amount} ml saved`, () => save({ ...drink, deleted: true }));
+      } });
       const done = el('button', { className: 'primary', textContent: 'Finish', onclick: () => askFinish(bottle.id, ml.value) });
-      const node = el('div', {}, el('div', { className: 'head' }, title, timer), el('div', { className: 'row' }, ml, done));
-      card = { node, title, timer, ml };
+      const node = el('div', {}, el('div', { className: 'head' }, title, timer),
+        el('div', { className: 'row amounts' }, size, left), el('div', { className: 'row' }, ml, fed, done));
+      card = { node, title, timer, size, left };
       cards.set(bottle.id, card);
       $('#bottles').append(node);
     }
@@ -65,8 +76,17 @@ function renderBottles(now) {
     card.node.className = `card ${level}`;
     card.title.textContent = `${NAMES[bottle.type]} · ${clock(bottle.ts)}`;
     card.timer.textContent = level === 'expired' ? 'EXPIRED – discard' : `${duration(left)} left`;
-    if (document.activeElement !== card.ml) card.ml.value = bottle.ml || '';
+    if (document.activeElement !== card.size) card.size.value = bottle.size || '';
+    const rest = remaining(bottle, items);
+    const total = drunk(bottle, items);
+    card.left.textContent = rest !== null ? `${rest} ml left` : total ? `${total} ml drunk` : '';
   }
+}
+
+function addDrink(bottle, ml) {
+  const drink = { id: newId(), type: 'drink', ts: Date.now(), bottleId: bottle.id, milk: bottle.type, ml };
+  save(drink);
+  return drink;
 }
 
 function askFinish(id, ml) {
@@ -74,16 +94,27 @@ function askFinish(id, ml) {
   $('#finish form').onsubmit = (e) => {
     const bottle = items.find((i) => i.id === id);
     if (e.submitter.value !== 'ok' || !bottle || bottle.end) return;
-    const done = finishBottle(bottle, $('#finish-ml').value, Date.now());
-    save(done);
-    toast(done.ml ? `Finished: ${done.ml} ml` : 'Finished: discarded', () => save(bottle));
+    const amount = Number($('#finish-ml').value);
+    const drink = amount > 0 ? addDrink(bottle, amount) : null;
+    save({ ...bottle, end: Date.now() });
+    const total = drunk(bottle, items.filter((i) => i.id !== drink?.id)) + (drink ? drink.ml : 0);
+    toast(total ? `Finished: ${total} ml drunk` : 'Finished: discarded', () => {
+      save(bottle);
+      if (drink) save({ ...drink, deleted: true });
+    });
   };
   $('#finish').showModal();
 }
 
 function describe(i) {
   if (i.type === 'sleep') return i.end ? `${clock(i.ts)} – ${clock(i.end)} (${duration(i.end - i.ts)})` : `${clock(i.ts)} – sleeping`;
-  if (SHELF_LIFE[i.type]) return i.end ? `${clock(i.ts)} – ${clock(i.end)} · ${i.ml ? `${i.ml} ml` : 'discarded'}` : `${clock(i.ts)} · open`;
+  if (i.type === 'drink') return `${clock(i.ts)} · ${i.ml} ml`;
+  if (SHELF_LIFE[i.type]) {
+    const total = drunk(i, items);
+    const size = i.size ? ` of ${i.size}` : '';
+    if (!i.end) return `${clock(i.ts)} · open · ${total}${size} ml drunk`;
+    return `${clock(i.ts)} – ${clock(i.end)} · ${total ? `${total}${size} ml drunk` : 'discarded'}`;
+  }
   return clock(i.ts) + (i.name ? ` · ${i.name}` : '');
 }
 
@@ -98,7 +129,7 @@ function renderRecords() {
       textContent: '🗑', ariaLabel: 'Delete',
       onclick: () => confirm('Delete this record?') && save({ ...i, deleted: true }),
     });
-    list.append(el('div', { className: 'item' }, el('span', { textContent: `${NAMES[i.type]}  ${describe(i)}` }), remove));
+    list.append(el('div', { className: 'item' }, el('span', { textContent: `${i.type === 'drink' ? `↳ Fed ${i.milk}` : NAMES[i.type]}  ${describe(i)}` }), remove));
   }
   if (!day) list.append(el('p', { textContent: 'No records yet.' }));
 }

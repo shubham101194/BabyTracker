@@ -8,10 +8,17 @@ export function bottleState(bottle, now) {
   return { left, level: left <= 0 ? 'expired' : left <= SOON ? 'soon' : 'ok' };
 }
 
-// Empty ml means nothing was consumed, so the milk counts as discarded.
-export function finishBottle(bottle, ml, now) {
-  const amount = Number(ml) > 0 ? Number(ml) : 0;
-  return { ...bottle, end: now, ml: amount };
+// Each feed from a bottle is its own 'drink' item, so two phones cannot overwrite
+// each other's feeds. bottle.ml holds totals saved before drinks existed.
+export function drunk(bottle, items) {
+  return items
+    .filter((i) => i.type === 'drink' && i.bottleId === bottle.id && !i.deleted)
+    .reduce((sum, i) => sum + i.ml, bottle.ml || 0);
+}
+
+// null when the bottle's size was not entered.
+export function remaining(bottle, items) {
+  return bottle.size ? Math.max(0, bottle.size - drunk(bottle, items)) : null;
 }
 
 export function duration(ms) {

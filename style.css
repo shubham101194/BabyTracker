@@ -19,7 +19,9 @@ input { background: #fff; color: #111; min-width: 0; }
 .card.soon { border-color: #f0ad2e; }
 .card.expired { border-color: #e5484d; background: #47222c; }
 .card .head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
-.card .row input { flex: 1; }
+.card .row input { flex: 1; width: 0; }
+.amounts { margin-bottom: 8px; align-items: center; }
+.left { flex: 2; text-align: center; font-weight: 700; font-size: 19px; }
 .row { display: flex; gap: 8px; }
 .row button { flex: 1; }
 .primary { background: #3d8b5c; }
