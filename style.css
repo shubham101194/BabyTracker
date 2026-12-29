@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #14172b; color: #eef0fa; }
+[hidden] { display: none !important; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 17px; }
+#sync, .hint { font-size: 13px; color: #a6abcc; }
+main { padding: 0 12px 20px; max-width: 520px; margin: auto; }
+/* Buttons sit at the bottom of the screen, within thumb reach. */
+#home { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100dvh - 44px); }
+button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
+button { background: #343a63; color: #fff; cursor: pointer; }
+input { background: #fff; color: #111; min-width: 0; }
+.pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { min-height: 84px; font-size: 19px; font-weight: 600; }
+.sleep { background: #4c4fa8; } .poop { background: #7a5a3a; } .feed { background: #a2497a; }
+.med { background: #2f7d6d; } .pumped { background: #2d6ca8; } .formula { background: #8a6d1f; }
+.card { background: #242945; border-radius: 14px; padding: 10px; margin-bottom: 10px; border-left: 8px solid #4caf70; }
+.card.soon { border-color: #f0ad2e; }
+.card.expired { border-color: #e5484d; background: #47222c; }
+.card .head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
+.card .row input { flex: 1; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; }
+.primary { background: #3d8b5c; }
+.alert { background: #6b4a12; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#last { font-size: 13px; color: #a6abcc; margin-bottom: 10px; }
+.back { margin-bottom: 8px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2c3154; }
+.item button { padding: 8px 12px; }
+ul { list-style: none; padding: 0; }
+form input:not([type=time]) { width: 100%; }
+#plan-form, #join-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+dialog { border: 0; border-radius: 16px; background: #242945; color: #eef0fa; width: min(92vw, 360px); }
+dialog::backdrop { background: #000a; }
+dialog input { width: 100%; margin-bottom: 10px; }
+#med-choices button { width: 100%; margin-bottom: 8px; }
+#toast { position: fixed; left: 12px; right: 12px; top: 10px; background: #eef0fa; color: #14172b; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }

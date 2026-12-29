@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2440">
+<title>Baby Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">Baby Tracker</h1>
+  <span id="sync"></span>
+</header>
+
+<main id="home">
+  <div id="alerts"></div>
+  <div id="bottles"></div>
+  <div id="last"></div>
+  <nav class="pad">
+    <button id="b-sleep" class="big sleep">😴 Slept</button>
+    <button data-log="poop" class="big poop">💩 Poop</button>
+    <button data-log="feed" class="big feed">🤱 Feed</button>
+    <button id="b-med" class="big med">💊 Medicine</button>
+    <button data-bottle="pumped" class="big pumped">🥛 Pumped milk</button>
+    <button data-bottle="formula" class="big formula">🍼 Formula milk</button>
+    <button data-open="records" class="wide">📋 Records</button>
+    <button data-open="settings" class="wide">⚙️ Settings</button>
+  </nav>
+</main>
+
+<main id="records" hidden>
+  <button class="back" data-open="home">← Back</button>
+  <div id="list"></div>
+</main>
+
+<main id="settings" hidden>
+  <button class="back" data-open="home">← Back</button>
+  <section>
+    <h2>Medicine reminders</h2>
+    <p class="hint">Shown on the main screen while the app is open. Set a phone alarm for critical medicines.</p>
+    <ul id="plans"></ul>
+    <form id="plan-form">
+      <input id="plan-name" placeholder="Medicine name" required maxlength="40">
+      <input id="plan-time" type="time" required>
+      <button>Add</button>
+    </form>
+  </section>
+  <section id="share">
+    <h2>Share with family</h2>
+    <p class="hint" id="share-hint"></p>
+    <button id="copy-link">Copy family link</button>
+    <form id="join-form">
+      <input id="join-code" placeholder="Or paste a family link / code">
+      <button>Join</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="finish">
+  <form method="dialog">
+    <h2>Finish bottle</h2>
+    <p>How many ml did the baby have?<br><span class="hint">Leave empty if it was all thrown away.</span></p>
+    <input id="finish-ml" type="number" inputmode="numeric" min="0" max="500" placeholder="ml">
+    <div class="row">
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="primary">Finish</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="meds">
+  <form method="dialog">
+    <h2>Which medicine?</h2>
+    <div id="med-choices"></div>
+    <button value="">Cancel</button>
+  </form>
+</dialog>
+
+<div id="toast" hidden><span></span><button>Undo</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
