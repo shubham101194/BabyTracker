@@ -40,7 +40,11 @@ dialog::backdrop { background: #000a; }
 dialog input { width: 100%; margin-bottom: 10px; }
 #med-choices button { width: 100%; margin-bottom: 8px; }
 #toast { position: fixed; left: 12px; right: 12px; top: 10px; background: #eef0fa; color: #14172b; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+summary { font-size: 17px; font-weight: 700; padding: 12px 0; cursor: pointer; }
+.summary { background: #242945; border-radius: 12px; padding: 10px; font-size: 14px; }
 @media print {
+  .summary { background: #f0f0f0; break-inside: avoid; }
+  summary { break-after: avoid; }
   body { background: #fff; color: #000; }
   button, #toast, #sync { display: none !important; }
   .item { border-color: #ccc; break-inside: avoid; }

@@ -26,6 +26,23 @@ export function duration(ms) {
   return mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
 }
 
+// Totals for the items of one day. Sleep counts on the day it started.
+export function daySummary(dayItems) {
+  const of = (type) => dayItems.filter((i) => i.type === type && !i.deleted);
+  // Bottles saved before drinks existed carry their own ml.
+  const feeds = [...of('drink'), ...[...of('pumped'), ...of('formula')].filter((b) => b.ml)];
+  const ml = (milk) => feeds.filter((f) => (f.milk || f.type) === milk).reduce((sum, f) => sum + f.ml, 0);
+  return {
+    pumped: ml('pumped'),
+    formula: ml('formula'),
+    bottleFeeds: feeds.length,
+    breastFeeds: of('feed').length,
+    poops: of('poop').length,
+    sleep: of('sleep').reduce((sum, s) => sum + (s.end ? s.end - s.ts : 0), 0),
+    medicines: of('medicine').map((m) => m.name || 'unnamed'),
+  };
+}
+
 // A reminder is due once its time has passed today and that medicine has not been
 // logged for it. A dose given up to an hour early counts.
 export function dueMedicines(items, now) {

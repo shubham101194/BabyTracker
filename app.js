@@ -1,5 +1,5 @@
 import { openStore, shared } from './store.js';
-import { bottleState, drunk, remaining, duration, dueMedicines, SHELF_LIFE } from './logic.js';
+import { bottleState, drunk, remaining, daySummary, duration, dueMedicines, SHELF_LIFE } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
 const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk', drink: 'Fed from bottle' };
@@ -55,15 +55,31 @@ function renderBottles(now) {
       const title = el('span');
       const timer = el('span');
       const size = el('input', { type: 'number', inputMode: 'numeric', min: 0, max: 500, placeholder: 'ml in bottle' });
-      size.onchange = () => save({ ...current(), size: Number(size.value) || 0 });
+      size.onchange = () => {
+        const next = { ...current(), size: Number(size.value) || 0 };
+        const total = drunk(next, items);
+        if (next.size && next.size < total) {
+          size.value = current().size || '';
+          return alert(`${total} ml has already been drunk from this bottle.`);
+        }
+        save(next.size && next.size === total ? { ...next, end: Date.now() } : next);
+      };
       const left = el('span', { className: 'left' });
       const ml = el('input', { type: 'number', inputMode: 'numeric', min: 0, max: 500, placeholder: 'ml drunk' });
       const fed = el('button', { textContent: 'Fed', onclick: () => {
         const amount = Number(ml.value);
         if (!(amount > 0)) return ml.focus();
+        const before = current();
+        const rest = remaining(before, items);
+        if (rest !== null && amount > rest) return alert(`Only ${rest} ml left in this bottle.`);
         ml.value = '';
-        const drink = addDrink(current(), amount);
-        toast(`Fed ${amount} ml saved`, () => save({ ...drink, deleted: true }));
+        const drink = addDrink(before, amount);
+        const empty = amount === rest;
+        if (empty) save({ ...before, end: Date.now() });
+        toast(empty ? `Fed ${amount} ml. Bottle finished` : `Fed ${amount} ml saved`, () => {
+          save({ ...drink, deleted: true });
+          if (empty) save(before);
+        });
       } });
       const done = el('button', { className: 'primary', textContent: 'Finish', onclick: () => askFinish(bottle.id, ml.value) });
       const node = el('div', {}, el('div', { className: 'head' }, title, timer),
@@ -91,6 +107,8 @@ function addDrink(bottle, ml) {
 
 function askFinish(id, ml) {
   $('#finish-ml').value = ml;
+  // The browser blocks Finish and shows a message if more than what is left is entered.
+  $('#finish-ml').max = remaining(items.find((i) => i.id === id), items) ?? 500;
   $('#finish form').onsubmit = (e) => {
     const bottle = items.find((i) => i.id === id);
     if (e.submitter.value !== 'ok' || !bottle || bottle.end) return;
@@ -118,20 +136,46 @@ function describe(i) {
   return clock(i.ts) + (i.name ? ` · ${i.name}` : '');
 }
 
+// Days the user has opened or closed by hand; otherwise only today is open.
+const openDays = new Map();
+let printing = false;
+
+function summaryBox(dayItems) {
+  const t = daySummary(dayItems);
+  const lines = [
+    `Milk drunk from bottles: ${t.pumped + t.formula} ml (pumped ${t.pumped}, formula ${t.formula})`,
+    `Feeds: ${t.bottleFeeds + t.breastFeeds} (bottle ${t.bottleFeeds}, breast ${t.breastFeeds})`,
+    `Poops: ${t.poops}`,
+    `Sleep: ${duration(t.sleep)}`,
+    `Medicines: ${t.medicines.join(', ') || 'none'}`,
+  ];
+  return el('div', { className: 'summary' }, ...lines.map((textContent) => el('div', { textContent })));
+}
+
 function renderRecords() {
   const list = $('#list');
   list.replaceChildren();
-  let day = '';
+  const days = new Map();
   for (const i of live().filter((i) => NAMES[i.type]).sort((a, b) => b.ts - a.ts)) {
-    const d = new Date(i.ts).toDateString();
-    if (d !== day) list.append(el('h2', { textContent: (day = d) }));
-    const remove = el('button', {
-      textContent: '🗑', ariaLabel: 'Delete',
-      onclick: () => confirm('Delete this record?') && save({ ...i, deleted: true }),
-    });
-    list.append(el('div', { className: 'item' }, el('span', { textContent: `${i.type === 'drink' ? `↳ Fed ${i.milk}` : NAMES[i.type]}  ${describe(i)}` }), remove));
+    const day = new Date(i.ts).toDateString();
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(i);
   }
-  if (!day) list.append(el('p', { textContent: 'No records yet.' }));
+  for (const [day, dayItems] of days) {
+    const box = el('details', { open: printing || (openDays.get(day) ?? day === new Date().toDateString()) });
+    const heading = el('summary', { textContent: day, onclick: () => openDays.set(day, !box.open) });
+    box.append(heading, summaryBox(dayItems));
+    for (const i of dayItems) {
+      const remove = el('button', {
+        textContent: '🗑', ariaLabel: 'Delete',
+        onclick: () => confirm('Delete this record?') && save({ ...i, deleted: true }),
+      });
+      const name = i.type === 'drink' ? `↳ Fed ${i.milk}` : NAMES[i.type];
+      box.append(el('div', { className: 'item' }, el('span', { textContent: `${name}  ${describe(i)}` }), remove));
+    }
+    list.append(box);
+  }
+  if (!days.size) list.append(el('p', { textContent: 'No records yet.' }));
 }
 
 function renderPlans() {
@@ -163,6 +207,8 @@ function render() {
 
 for (const b of document.querySelectorAll('[data-open]')) {
   b.onclick = () => {
+    printing = false;
+    renderRecords();
     for (const m of document.querySelectorAll('main')) m.hidden = m.id !== b.dataset.open;
   };
 }
@@ -195,7 +241,12 @@ $('#b-med').onclick = () => {
 };
 
 // The phone's print screen offers "Save as PDF"; style.css has the print layout.
-$('#export').onclick = () => window.print();
+// Every day is opened first, because closed days would be left out of the PDF.
+$('#export').onclick = () => {
+  printing = true;
+  renderRecords();
+  window.print();
+};
 
 $('#plan-form').onsubmit = (e) => {
   e.preventDefault();
