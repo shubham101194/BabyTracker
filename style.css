@@ -11,8 +11,10 @@ main { padding: 0 12px 20px; max-width: 520px; margin: auto; }
 button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
 button { background: #343a63; color: #fff; cursor: pointer; }
 input { background: #fff; color: #111; min-width: 0; }
-.pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.big { min-height: 84px; font-size: 19px; font-weight: 600; }
+/* Six columns: three activity buttons or two wide buttons per row. */
+.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.wide { grid-column: span 3; }
+.big { grid-column: span 2; min-height: 64px; padding: 6px; font-size: 15px; font-weight: 600; }
 .sleep { background: #4c4fa8; } .poop { background: #7a5a3a; } .feed { background: #a2497a; }
 .med { background: #2f7d6d; } .pumped { background: #2d6ca8; } .formula { background: #8a6d1f; }
 .card { background: #242945; border-radius: 14px; padding: 10px; margin-bottom: 10px; border-left: 8px solid #4caf70; }
@@ -38,3 +40,9 @@ dialog::backdrop { background: #000a; }
 dialog input { width: 100%; margin-bottom: 10px; }
 #med-choices button { width: 100%; margin-bottom: 8px; }
 #toast { position: fixed; left: 12px; right: 12px; top: 10px; background: #eef0fa; color: #14172b; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+@media print {
+  body { background: #fff; color: #000; }
+  button, #toast, #sync { display: none !important; }
+  .item { border-color: #ccc; break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

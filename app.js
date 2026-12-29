@@ -194,6 +194,9 @@ $('#b-med').onclick = () => {
   $('#meds').showModal();
 };
 
+// The phone's print screen offers "Save as PDF"; style.css has the print layout.
+$('#export').onclick = () => window.print();
+
 $('#plan-form').onsubmit = (e) => {
   e.preventDefault();
   save({ id: newId(), type: 'plan', ts: Date.now(), name: $('#plan-name').value.trim(), time: $('#plan-time').value });
