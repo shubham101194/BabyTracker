@@ -26,6 +26,18 @@ export function duration(ms) {
   return mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
 }
 
+// Latest breast feed or bottle feed, or 0 if there is none.
+export function lastFeed(items) {
+  const times = items
+    .filter((i) => !i.deleted)
+    .map((i) => {
+      if (i.type === 'feed' || i.type === 'drink') return i.ts;
+      // Bottles saved before drinks existed: the finish time is the closest we have.
+      return (i.type === 'pumped' || i.type === 'formula') && i.ml ? i.end : 0;
+    });
+  return Math.max(0, ...times);
+}
+
 // Totals for the items of one day. Sleep counts on the day it started.
 export function daySummary(dayItems) {
   const of = (type) => dayItems.filter((i) => i.type === type && !i.deleted);
@@ -38,6 +50,7 @@ export function daySummary(dayItems) {
     bottleFeeds: feeds.length,
     breastFeeds: of('feed').length,
     poops: of('poop').length,
+    pees: of('pee').length,
     sleep: of('sleep').reduce((sum, s) => sum + (s.end ? s.end - s.ts : 0), 0),
     medicines: of('medicine').map((m) => m.name || 'unnamed'),
   };

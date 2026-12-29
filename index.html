@@ -22,6 +22,7 @@
   <nav class="pad">
     <button id="b-sleep" class="big sleep">😴 Slept</button>
     <button data-log="poop" class="big poop">💩 Poop</button>
+    <button data-log="pee" class="big pee">💧 Pee</button>
     <button id="b-med" class="big med">💊 Medicine</button>
     <button data-log="feed" class="big feed">🤱 Feed</button>
     <button data-bottle="pumped" class="big pumped">🥛 Pumped milk</button>
@@ -77,6 +78,18 @@
     <h2>Which medicine?</h2>
     <div id="med-choices"></div>
     <button value="">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="edit">
+  <form method="dialog">
+    <h2>Edit time</h2>
+    <label>Time<input id="edit-start" type="datetime-local" required></label>
+    <label id="edit-end-row">Ended<input id="edit-end" type="datetime-local"></label>
+    <div class="row">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="ok" class="primary">Save</button>
+    </div>
   </form>
 </dialog>
 

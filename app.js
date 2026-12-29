@@ -1,8 +1,8 @@
 import { openStore, shared } from './store.js';
-import { bottleState, drunk, remaining, daySummary, duration, dueMedicines, SHELF_LIFE } from './logic.js';
+import { bottleState, drunk, remaining, daySummary, lastFeed, duration, dueMedicines, SHELF_LIFE } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
-const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk', drink: 'Fed from bottle' };
+const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', pee: '💧 Pee', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk', drink: 'Fed from bottle' };
 const newId = () => crypto.randomUUID();
 const clock = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
@@ -145,7 +145,7 @@ function summaryBox(dayItems) {
   const lines = [
     `Milk drunk from bottles: ${t.pumped + t.formula} ml (pumped ${t.pumped}, formula ${t.formula})`,
     `Feeds: ${t.bottleFeeds + t.breastFeeds} (bottle ${t.bottleFeeds}, breast ${t.breastFeeds})`,
-    `Poops: ${t.poops}`,
+    `Poops: ${t.poops} · Pees: ${t.pees}`,
     `Sleep: ${duration(t.sleep)}`,
     `Medicines: ${t.medicines.join(', ') || 'none'}`,
   ];
@@ -171,11 +171,37 @@ function renderRecords() {
         onclick: () => confirm('Delete this record?') && save({ ...i, deleted: true }),
       });
       const name = i.type === 'drink' ? `↳ Fed ${i.milk}` : NAMES[i.type];
-      box.append(el('div', { className: 'item' }, el('span', { textContent: `${name}  ${describe(i)}` }), remove));
+      const change = el('button', { textContent: '✏️', ariaLabel: 'Edit time', onclick: () => askEdit(i.id) });
+      box.append(el('div', { className: 'item' }, el('span', { textContent: `${name}  ${describe(i)}` }),
+        el('div', { className: 'actions' }, change, remove)));
     }
     list.append(box);
   }
   if (!days.size) list.append(el('p', { textContent: 'No records yet.' }));
+}
+
+// datetime-local inputs use local time without a zone.
+const toInput = (ts) => new Date(ts - new Date(ts).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+function askEdit(id) {
+  const item = items.find((i) => i.id === id);
+  const start = $('#edit-start');
+  const end = $('#edit-end');
+  start.value = toInput(item.ts);
+  end.value = item.end ? toInput(item.end) : '';
+  start.max = end.max = toInput(Date.now());
+  end.required = !!item.end;
+  $('#edit-end-row').hidden = !item.end;
+  $('#edit form').onsubmit = (e) => {
+    if (e.submitter.value !== 'ok') return;
+    // An untouched field keeps its exact time, seconds included.
+    const read = (input, old) => (input.value === toInput(old) ? old : new Date(input.value).getTime());
+    const next = { ...item, ts: read(start, item.ts) };
+    if (item.end) next.end = read(end, item.end);
+    if (next.end && next.end < next.ts) return alert('The end time cannot be before the start.');
+    save(next);
+  };
+  $('#edit').showModal();
 }
 
 function renderPlans() {
@@ -192,11 +218,9 @@ function renderHome() {
   $('#alerts').replaceChildren(...dueMedicines(items, now).map((p) =>
     el('div', { className: 'alert' }, el('span', { textContent: `💊 ${p.name} due (${p.time})` }),
       el('button', { textContent: 'Given', onclick: () => log('medicine', { name: p.name, planId: p.id }) }))));
-  const ago = (label, type) => {
-    const latest = Math.max(0, ...live().filter((i) => i.type === type).map((i) => i.ts));
-    return latest ? `${label} ${duration(now - latest)} ago` : '';
-  };
-  $('#last').textContent = [ago('Feed', 'feed'), ago('Poop', 'poop')].filter(Boolean).join(' · ');
+  const ago = (label, latest) => (latest ? `${label} ${duration(now - latest)} ago` : '');
+  const latestOf = (type) => Math.max(0, ...live().filter((i) => i.type === type).map((i) => i.ts));
+  $('#last').textContent = [ago('Feed', lastFeed(items)), ago('Poop', latestOf('poop')), ago('Pee', latestOf('pee'))].filter(Boolean).join(' · ');
 }
 
 function render() {

@@ -11,10 +11,13 @@ main { padding: 0 12px 20px; max-width: 520px; margin: auto; }
 button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
 button { background: #343a63; color: #fff; cursor: pointer; }
 input { background: #fff; color: #111; min-width: 0; }
-/* Six columns: three activity buttons or two wide buttons per row. */
-.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.wide { grid-column: span 3; }
-.big { grid-column: span 2; min-height: 64px; padding: 6px; font-size: 15px; font-weight: 600; }
+/* Twelve columns: four buttons in the first row, three in the second, then two. */
+.pad { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+.wide { grid-column: span 6; }
+.sleep, .poop, .pee, .med { grid-column: span 3 !important; }
+.pee { background: #2b7f99; }
+.actions { display: flex; gap: 6px; }
+.big { grid-column: span 4; min-height: 64px; padding: 6px; font-size: 15px; font-weight: 600; }
 .sleep { background: #4c4fa8; } .poop { background: #7a5a3a; } .feed { background: #a2497a; }
 .med { background: #2f7d6d; } .pumped { background: #2d6ca8; } .formula { background: #8a6d1f; }
 .card { background: #242945; border-radius: 14px; padding: 10px; margin-bottom: 10px; border-left: 8px solid #4caf70; }
