@@ -1,13 +1,15 @@
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #14172b; color: #eef0fa; }
+/* Fill the screen with percentages: viewport units can be stale after pull-to-refresh. */
+html { height: 100%; }
+body { min-height: 100%; display: flex; flex-direction: column; margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #14172b; color: #eef0fa; }
 [hidden] { display: none !important; }
 header { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; }
 h1 { font-size: 18px; margin: 0; }
 h2 { font-size: 17px; }
 #sync, .hint { font-size: 13px; color: #a6abcc; }
-main { padding: 0 12px 20px; max-width: 520px; margin: auto; }
+main { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 12px 20px; }
 /* Buttons sit at the bottom of the screen, within thumb reach. */
-#home { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100dvh - 44px); }
+#home { display: flex; flex-direction: column; justify-content: flex-end; flex: 1 0 auto; }
 button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
 button { background: #343a63; color: #fff; cursor: pointer; }
 input { background: #fff; color: #111; min-width: 0; }
