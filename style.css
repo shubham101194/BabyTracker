@@ -54,7 +54,8 @@ header { gap: 8px; }
 .card.due { border-color: #f0ad2e; }
 .card.overdue { border-color: #e5484d; }
 .card.done { opacity: .65; }
-.card .hint { margin-bottom: 8px; }
+.vac .head { align-items: center; gap: 8px; margin-bottom: 2px; }
+.vac .actions button { width: 42px; height: 38px; padding: 0; }
 label input { width: 100%; margin: 4px 0 10px; }
 .file { flex: 1; background: #343a63; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
 #photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }

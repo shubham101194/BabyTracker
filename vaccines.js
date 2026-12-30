@@ -35,15 +35,16 @@ export function setupVaccines({ getItems, save, getDob, openPage }) {
   function row(v) {
     const status = vaccineStatus(v, today());
     const when = v.given ? `Given ${niceDate(v.given)}` : `Due ${niceDate(v.due)}${v.until ? ` – ${niceDate(v.until)}` : ''}`;
+    const button = (textContent, ariaLabel, onclick, className = '') => el('button', { textContent, ariaLabel, title: ariaLabel, onclick, className });
     const toggle = v.given
-      ? el('button', { textContent: 'Undo', onclick: () => { const next = { ...v }; delete next.given; save(next); } })
-      : el('button', { className: 'primary', textContent: 'Mark done', onclick: () => markDone(v) });
-    return el('div', { className: `card ${status}` },
-      el('div', { className: 'head' }, el('span', { textContent: v.name }), el('span', { textContent: LABEL[status] })),
-      el('div', { className: 'hint', textContent: when }),
-      el('div', { className: 'row' }, toggle,
-        el('button', { textContent: '✏️ Edit', onclick: () => edit(v) }),
-        el('button', { textContent: '🗑', ariaLabel: 'Remove', onclick: () => confirm(`Remove ${v.name}?`) && save({ ...v, deleted: true }) })));
+      ? button('↩', 'Undo done', () => { const next = { ...v }; delete next.given; save(next); })
+      : button('✓', 'Mark done', () => markDone(v), 'primary');
+    return el('div', { className: `card vac ${status}` },
+      el('div', { className: 'head' }, el('span', { textContent: v.name }),
+        el('div', { className: 'actions' }, toggle,
+          button('✏️', 'Edit', () => edit(v)),
+          button('🗑', 'Remove', () => confirm(`Remove ${v.name}?`) && save({ ...v, deleted: true })))),
+      el('div', { className: 'hint', textContent: [when, LABEL[status]].filter(Boolean).join(' · ') }));
   }
 
   $('#vac-add').onclick = () => edit();
