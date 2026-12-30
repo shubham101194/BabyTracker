@@ -9,14 +9,21 @@ h2 { font-size: 17px; }
 #sync, .hint { font-size: 13px; color: #a6abcc; }
 main { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 12px 20px; }
 /* Buttons sit at the bottom of the screen, within thumb reach. */
-#home { display: flex; flex-direction: column; justify-content: flex-end; flex: 1 0 auto; }
+main { flex: 1 0 auto; }
+#home { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 8px; }
+/* Page tabs stay at the bottom of the screen on every page. */
+#tabs { position: sticky; bottom: 0; display: flex; gap: 6px; width: 100%; max-width: 520px; margin: 0 auto; padding: 6px 12px 10px; background: #14172b; }
+#tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 0; font-size: 18px; }
+#tabs span { font-size: 11px; }
+#tabs button.active { background: #5b63b0; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.photo-bar { display: flex; gap: 6px; margin: 4px 0 10px; }
+.photo-bar input { flex: 1; }
 button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
 button { background: #343a63; color: #fff; cursor: pointer; }
 input { background: #fff; color: #111; min-width: 0; }
-/* Twelve columns: four buttons in the first row, three in the second, four page tabs. */
+/* Twelve columns: four buttons in the first row, three in the second. */
 .pad { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
-.tab { grid-column: span 3; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 18px; }
-.tab span { font-size: 12px; }
 .sleep, .poop, .pee, .med { grid-column: span 3 !important; }
 .pee { background: #2b7f99; }
 .actions { display: flex; gap: 6px; }
@@ -35,9 +42,6 @@ input { background: #fff; color: #111; min-width: 0; }
 .primary { background: #3d8b5c; }
 .alert { background: #6b4a12; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #last { font-size: 13px; color: #a6abcc; margin-bottom: 10px; }
-.back { margin-bottom: 8px; }
-.toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
-.toolbar button { flex: auto; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
 .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2c3154; }
 .item button { padding: 8px 12px; }
 ul { list-style: none; padding: 0; }
@@ -59,7 +63,7 @@ header { gap: 8px; }
 .vac .head { align-items: center; gap: 8px; margin-bottom: 2px; }
 .vac .actions button { width: 42px; height: 38px; padding: 0; }
 label input { width: 100%; margin: 4px 0 10px; }
-.file { flex: 1; background: #343a63; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
+.file { width: 52px; background: #343a63; border-radius: 12px; font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 #photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 figure { margin: 0; }
 #photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
@@ -67,6 +71,9 @@ figcaption { font-size: 12px; color: #a6abcc; padding: 4px 0; }
 #view-img { width: 100%; max-height: 65vh; object-fit: contain; }
 #vac-print { display: none; }
 @media print {
+  body[data-print] main { display: none !important; }
+  body[data-print="records"] #records, body[data-print="vaccines"] #vaccines { display: block !important; }
+  #tabs { display: none !important; }
   #vac-print { display: block; }
   #age { color: #000; }
   #vac-list, #vac-load, #vac-nodob { display: none !important; }

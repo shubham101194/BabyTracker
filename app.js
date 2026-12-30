@@ -243,9 +243,13 @@ function openPage(name) {
   renderRecords();
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== name;
   if (name === 'photos') photos.open();
+  delete document.body.dataset.print;
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('active', b.dataset.open === name);
   scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => openPage(b.dataset.open);
+
+openPage('home');
 
 $('#dob').max = dayString(new Date());
 $('#dob').onchange = () => saveProfile({ dob: $('#dob').value });
@@ -279,8 +283,10 @@ $('#b-med').onclick = () => {
 };
 
 // The phone's print screen offers "Save as PDF"; style.css has the print layout.
+// Export lives in Settings, so data-print tells style.css which page to print.
 // Every day is opened first, because closed days would be left out of the PDF.
 $('#export').onclick = () => {
+  document.body.dataset.print = 'records';
   printing = true;
   renderRecords();
   window.print();

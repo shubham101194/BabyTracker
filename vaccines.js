@@ -28,6 +28,7 @@ export function setupVaccines({ getItems, save, getDob, openPage }) {
       // A moved date replaces the original window.
       if (v && next.due !== v.due) delete next.until;
       save(next);
+      openPage('vaccines');
     };
     $('#vac').showModal();
   }
@@ -48,7 +49,10 @@ export function setupVaccines({ getItems, save, getDob, openPage }) {
   }
 
   $('#vac-add').onclick = () => edit();
-  $('#vac-export').onclick = () => window.print();
+  $('#vac-export').onclick = () => {
+    document.body.dataset.print = 'vaccines';
+    window.print();
+  };
   $('#vac-load').onsubmit = (e) => {
     e.preventDefault();
     for (const v of buildSchedule(getDob(), $('#vac-first').value)) save({ ...v, ts: Date.now() });

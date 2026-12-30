@@ -27,25 +27,14 @@
     <button data-log="feed" class="big feed">🤱 Feed</button>
     <button data-bottle="pumped" class="big pumped">🥛 Pumped milk</button>
     <button data-bottle="formula" class="big formula">🍼 Formula milk</button>
-    <button data-open="records" class="tab">📋<span>Records</span></button>
-    <button data-open="vaccines" class="tab">💉<span>Vaccines</span></button>
-    <button data-open="photos" class="tab">📷<span>Photos</span></button>
-    <button data-open="settings" class="tab">⚙️<span>Settings</span></button>
   </nav>
 </main>
 
 <main id="records" hidden>
-  <button class="back" data-open="home">← Back</button>
-  <button id="export" class="back">📄 Export PDF</button>
   <div id="list"></div>
 </main>
 
 <main id="vaccines" hidden>
-  <div class="toolbar">
-    <button data-open="home">← Back</button>
-    <button id="vac-add">＋ Add vaccine</button>
-    <button id="vac-export">📄 Export PDF</button>
-  </div>
   <p id="vac-nodob" class="hint">Set the birth date in Settings to load the schedule.</p>
   <form id="vac-load" hidden>
     <label>First vaccine visit<input id="vac-first" type="date" required></label>
@@ -57,11 +46,10 @@
 </main>
 
 <main id="photos" hidden>
-  <button class="back" data-open="home">← Back</button>
-  <label>Photo for<input id="photo-day" type="date"></label>
-  <div class="row">
-    <label class="file">📷 Take photo<input id="photo-camera" type="file" accept="image/*" capture="environment" hidden></label>
-    <label class="file">🖼 Gallery<input id="photo-gallery" type="file" accept="image/*" hidden></label>
+  <div class="photo-bar">
+    <input id="photo-day" type="date" aria-label="Photo date">
+    <label class="file" title="Take photo">📷<input id="photo-camera" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="file" title="Choose from gallery">🖼️<input id="photo-gallery" type="file" accept="image/*" hidden></label>
   </div>
   <p id="photo-empty" class="hint">No photos yet.</p>
   <div id="photo-grid"></div>
@@ -69,7 +57,6 @@
 </main>
 
 <main id="settings" hidden>
-  <button class="back" data-open="home">← Back</button>
   <section>
     <h2>Baby</h2>
     <label>Name<input id="baby-name" maxlength="30" placeholder="Baby's name"></label>
@@ -85,6 +72,14 @@
       <button>Add</button>
     </form>
   </section>
+  <section>
+    <h2>Vaccines and export</h2>
+    <div class="stack">
+      <button id="vac-add">＋ Add vaccine</button>
+      <button id="export">📄 Export records</button>
+      <button id="vac-export">📄 Export vaccines</button>
+    </div>
+  </section>
   <section id="share">
     <h2>Share with family</h2>
     <p class="hint" id="share-hint"></p>
@@ -95,6 +90,14 @@
     </form>
   </section>
 </main>
+
+<nav id="tabs">
+  <button data-open="home">🏠<span>Home</span></button>
+  <button data-open="records">📋<span>Records</span></button>
+  <button data-open="vaccines">💉<span>Vaccines</span></button>
+  <button data-open="photos">📷<span>Photos</span></button>
+  <button data-open="settings">⚙️<span>Settings</span></button>
+</nav>
 
 <dialog id="finish">
   <form method="dialog">
