@@ -36,6 +36,8 @@ input { background: #fff; color: #111; min-width: 0; }
 .alert { background: #6b4a12; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #last { font-size: 13px; color: #a6abcc; margin-bottom: 10px; }
 .back { margin-bottom: 8px; }
+.toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
+.toolbar button { flex: auto; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
 .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2c3154; }
 .item button { padding: 8px 12px; }
 ul { list-style: none; padding: 0; }

@@ -41,9 +41,11 @@
 </main>
 
 <main id="vaccines" hidden>
-  <button class="back" data-open="home">← Back</button>
-  <button class="back" id="vac-add">＋ Add vaccine</button>
-  <button class="back" id="vac-export">📄 Export PDF</button>
+  <div class="toolbar">
+    <button data-open="home">← Back</button>
+    <button id="vac-add">＋ Add vaccine</button>
+    <button id="vac-export">📄 Export PDF</button>
+  </div>
   <p id="vac-nodob" class="hint">Set the birth date in Settings to load the schedule.</p>
   <form id="vac-load" hidden>
     <label>First vaccine visit<input id="vac-first" type="date" required></label>
