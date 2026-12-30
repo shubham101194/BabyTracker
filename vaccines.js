@@ -48,6 +48,7 @@ export function setupVaccines({ getItems, save, getDob, openPage }) {
   }
 
   $('#vac-add').onclick = () => edit();
+  $('#vac-export').onclick = () => window.print();
   $('#vac-load').onsubmit = (e) => {
     e.preventDefault();
     for (const v of buildSchedule(getDob(), $('#vac-first').value)) save({ ...v, ts: Date.now() });
@@ -61,6 +62,9 @@ export function setupVaccines({ getItems, save, getDob, openPage }) {
       $('#vac-load').hidden = !dob || list.length > 0;
       if (dob && !$('#vac-first').value) $('#vac-first').value = addDays(dob, 42);
       $('#vac-list').replaceChildren(...list.map(row));
+      // Plain list that only appears in the PDF.
+      $('#vac-print').replaceChildren(el('h2', { textContent: 'Vaccinations' }), ...list.map((v) =>
+        el('div', { className: 'item', textContent: `${v.name} - ${v.given ? `Done on ${niceDate(v.given)}` : `Due on ${niceDate(v.due)}`}` })));
     },
     // One banner per due date, on the home page.
     alerts() {

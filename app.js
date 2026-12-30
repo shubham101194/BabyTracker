@@ -19,7 +19,10 @@ if (location.hash) history.replaceState(null, '', location.pathname);
 
 let items = [];
 let store;
-const getDob = () => items.find((i) => i.id === 'profile')?.dob || '';
+const getProfile = () => items.find((i) => i.id === 'profile') || {};
+const getDob = () => getProfile().dob || '';
+// Name and birth date share one item, so a change to one must keep the other.
+const saveProfile = (change) => save({ ...getProfile(), ...change, id: 'profile', type: 'profile', ts: Date.now() });
 const live = () => items.filter((i) => !i.deleted);
 const openSleep = () => live().find((i) => i.type === 'sleep' && !i.end);
 const save = (item) => store.save(item);
@@ -216,6 +219,7 @@ function renderHome() {
   const asleep = openSleep();
   $('#b-sleep').textContent = asleep ? `⏰ Woke up (${duration(now - asleep.ts)})` : '😴 Slept';
   const years = age(getDob(), dayString(new Date(now)));
+  $('#baby').textContent = getProfile().name || 'Baby Tracker';
   $('#age').textContent = years ? `· ${years}` : '';
   $('#alerts').replaceChildren(...vaccines.alerts(), ...dueMedicines(items, now).map((p) =>
     el('div', { className: 'alert' }, el('span', { textContent: `💊 ${p.name} due (${p.time})` }),
@@ -231,6 +235,7 @@ function render() {
   renderPlans();
   vaccines.render();
   if (document.activeElement !== $('#dob')) $('#dob').value = getDob();
+  if (document.activeElement !== $('#baby-name')) $('#baby-name').value = getProfile().name || '';
 }
 
 function openPage(name) {
@@ -243,7 +248,8 @@ function openPage(name) {
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => openPage(b.dataset.open);
 
 $('#dob').max = dayString(new Date());
-$('#dob').onchange = () => save({ id: 'profile', type: 'profile', ts: Date.now(), dob: $('#dob').value });
+$('#dob').onchange = () => saveProfile({ dob: $('#dob').value });
+$('#baby-name').onchange = () => saveProfile({ name: $('#baby-name').value.trim() });
 for (const b of document.querySelectorAll('[data-log]')) b.onclick = () => log(b.dataset.log);
 for (const b of document.querySelectorAll('[data-bottle]')) b.onclick = () => log(b.dataset.bottle);
 
