@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <h1 id="title">Baby Tracker</h1>
+  <h1>Baby Tracker <span id="age"></span></h1>
   <span id="sync"></span>
 </header>
 
@@ -27,8 +27,10 @@
     <button data-log="feed" class="big feed">🤱 Feed</button>
     <button data-bottle="pumped" class="big pumped">🥛 Pumped milk</button>
     <button data-bottle="formula" class="big formula">🍼 Formula milk</button>
-    <button data-open="records" class="wide">📋 Records</button>
-    <button data-open="settings" class="wide">⚙️ Settings</button>
+    <button data-open="records" class="tab">📋<span>Records</span></button>
+    <button data-open="vaccines" class="tab">💉<span>Vaccines</span></button>
+    <button data-open="photos" class="tab">📷<span>Photos</span></button>
+    <button data-open="settings" class="tab">⚙️<span>Settings</span></button>
   </nav>
 </main>
 
@@ -38,8 +40,36 @@
   <div id="list"></div>
 </main>
 
+<main id="vaccines" hidden>
+  <button class="back" data-open="home">← Back</button>
+  <button class="back" id="vac-add">＋ Add vaccine</button>
+  <p id="vac-nodob" class="hint">Set the birth date in Settings to load the schedule.</p>
+  <form id="vac-load" hidden>
+    <label>First vaccine visit<input id="vac-first" type="date" required></label>
+    <button class="primary">Load vaccine schedule</button>
+    <p class="hint">Confirm the dates with your paediatrician.</p>
+  </form>
+  <div id="vac-list"></div>
+</main>
+
+<main id="photos" hidden>
+  <button class="back" data-open="home">← Back</button>
+  <label>Photo for<input id="photo-day" type="date"></label>
+  <div class="row">
+    <label class="file">📷 Take photo<input id="photo-camera" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="file">🖼 Gallery<input id="photo-gallery" type="file" accept="image/*" hidden></label>
+  </div>
+  <p id="photo-empty" class="hint">No photos yet.</p>
+  <div id="photo-grid"></div>
+  <button id="photo-more" hidden>Show older</button>
+</main>
+
 <main id="settings" hidden>
   <button class="back" data-open="home">← Back</button>
+  <section>
+    <h2>Baby</h2>
+    <label>Birth date<input id="dob" type="date"></label>
+  </section>
   <section>
     <h2>Medicine reminders</h2>
     <p class="hint">Shown on the main screen while the app is open. Set a phone alarm for critical medicines.</p>
@@ -89,6 +119,40 @@
     <div class="row">
       <button value="cancel" formnovalidate>Cancel</button>
       <button value="ok" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="given">
+  <form method="dialog">
+    <h2 id="given-title"></h2>
+    <label>Given on<input id="given-date" type="date" required></label>
+    <div class="row">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="ok" class="primary">Mark done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vac">
+  <form method="dialog">
+    <h2 id="vac-title"></h2>
+    <label>Name<input id="vac-name" required maxlength="60"></label>
+    <label>Due date<input id="vac-due" type="date" required></label>
+    <div class="row">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="ok" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="view">
+  <form method="dialog">
+    <img id="view-img" alt="">
+    <p id="view-caption"></p>
+    <div class="row">
+      <button value="delete">🗑 Delete</button>
+      <button value="close" class="primary">Close</button>
     </div>
   </form>
 </dialog>

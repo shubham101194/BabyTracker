@@ -13,9 +13,10 @@ main { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 12px 20px; }
 button, input { font: inherit; border: 0; border-radius: 12px; padding: 12px; }
 button { background: #343a63; color: #fff; cursor: pointer; }
 input { background: #fff; color: #111; min-width: 0; }
-/* Twelve columns: four buttons in the first row, three in the second, then two. */
+/* Twelve columns: four buttons in the first row, three in the second, four page tabs. */
 .pad { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
-.wide { grid-column: span 6; }
+.tab { grid-column: span 3; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 18px; }
+.tab span { font-size: 12px; }
 .sleep, .poop, .pee, .med { grid-column: span 3 !important; }
 .pee { background: #2b7f99; }
 .actions { display: flex; gap: 6px; }
@@ -47,6 +48,20 @@ dialog input { width: 100%; margin-bottom: 10px; }
 #toast { position: fixed; left: 12px; right: 12px; top: 10px; background: #eef0fa; color: #14172b; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
 summary { font-size: 17px; font-weight: 700; padding: 12px 0; cursor: pointer; }
 .summary { background: #242945; border-radius: 12px; padding: 10px; font-size: 14px; }
+#age { font-weight: 400; font-size: 14px; color: #c5c9e8; }
+header { gap: 8px; }
+.card.later { border-color: #5a6096; }
+.card.due { border-color: #f0ad2e; }
+.card.overdue { border-color: #e5484d; }
+.card.done { opacity: .65; }
+.card .hint { margin-bottom: 8px; }
+label input { width: 100%; margin: 4px 0 10px; }
+.file { flex: 1; background: #343a63; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
+#photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+figure { margin: 0; }
+#photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+figcaption { font-size: 12px; color: #a6abcc; padding: 4px 0; }
+#view-img { width: 100%; max-height: 65vh; object-fit: contain; }
 @media print {
   .summary { background: #f0f0f0; break-inside: avoid; }
   summary { break-after: avoid; }

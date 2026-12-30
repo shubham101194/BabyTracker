@@ -1,7 +1,10 @@
 import { openStore, shared } from './store.js';
 import { bottleState, drunk, remaining, daySummary, lastFeed, duration, dueMedicines, SHELF_LIFE } from './logic.js';
+import { $, el } from './ui.js';
+import { dayString, age } from './dates.js';
+import { setupVaccines } from './vaccines.js';
+import { setupPhotos } from './photos.js';
 
-const $ = (s) => document.querySelector(s);
 const NAMES = { sleep: '😴 Sleep', poop: '💩 Poop', pee: '💧 Pee', feed: '🤱 Feed', medicine: '💊 Medicine', pumped: '🥛 Pumped milk', formula: '🍼 Formula milk', drink: 'Fed from bottle' };
 const newId = () => crypto.randomUUID();
 const clock = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -16,9 +19,12 @@ if (location.hash) history.replaceState(null, '', location.pathname);
 
 let items = [];
 let store;
+const getDob = () => items.find((i) => i.id === 'profile')?.dob || '';
 const live = () => items.filter((i) => !i.deleted);
 const openSleep = () => live().find((i) => i.type === 'sleep' && !i.end);
 const save = (item) => store.save(item);
+const vaccines = setupVaccines({ getItems: () => items, save, getDob, openPage: (name) => openPage(name) });
+const photos = setupPhotos({ getStore: () => store, getDob });
 
 let toastTimer;
 function toast(text, undo) {
@@ -33,12 +39,6 @@ function log(type, extra = {}) {
   const item = { id: newId(), type, ts: Date.now(), ...extra };
   save(item);
   toast(`${NAMES[type]} saved ${clock(item.ts)}`, () => save({ ...item, deleted: true }));
-}
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
 }
 
 // Bottle cards are kept between renders so a half-typed ml value is not lost.
@@ -215,7 +215,9 @@ function renderHome() {
   renderBottles(now);
   const asleep = openSleep();
   $('#b-sleep').textContent = asleep ? `⏰ Woke up (${duration(now - asleep.ts)})` : '😴 Slept';
-  $('#alerts').replaceChildren(...dueMedicines(items, now).map((p) =>
+  const years = age(getDob(), dayString(new Date(now)));
+  $('#age').textContent = years ? `· ${years}` : '';
+  $('#alerts').replaceChildren(...vaccines.alerts(), ...dueMedicines(items, now).map((p) =>
     el('div', { className: 'alert' }, el('span', { textContent: `💊 ${p.name} due (${p.time})` }),
       el('button', { textContent: 'Given', onclick: () => log('medicine', { name: p.name, planId: p.id }) }))));
   const ago = (label, latest) => (latest ? `${label} ${duration(now - latest)} ago` : '');
@@ -227,15 +229,21 @@ function render() {
   renderHome();
   renderRecords();
   renderPlans();
+  vaccines.render();
+  if (document.activeElement !== $('#dob')) $('#dob').value = getDob();
 }
 
-for (const b of document.querySelectorAll('[data-open]')) {
-  b.onclick = () => {
-    printing = false;
-    renderRecords();
-    for (const m of document.querySelectorAll('main')) m.hidden = m.id !== b.dataset.open;
-  };
+function openPage(name) {
+  printing = false;
+  renderRecords();
+  for (const m of document.querySelectorAll('main')) m.hidden = m.id !== name;
+  if (name === 'photos') photos.open();
+  scrollTo(0, 0);
 }
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => openPage(b.dataset.open);
+
+$('#dob').max = dayString(new Date());
+$('#dob').onchange = () => save({ id: 'profile', type: 'profile', ts: Date.now(), dob: $('#dob').value });
 for (const b of document.querySelectorAll('[data-log]')) b.onclick = () => log(b.dataset.log);
 for (const b of document.querySelectorAll('[data-bottle]')) b.onclick = () => log(b.dataset.bottle);
 
